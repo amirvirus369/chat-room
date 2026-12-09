@@ -278,32 +278,21 @@ def verify(request):
 
 
 def Login_user(request):
-    if request.user.is_authenticated:
-        return redirect('money:dashbord')
+   if request.user.is_authenticated:
+       return redirect('chat:chat', full_name=request.user.full_name)
 
-    if request.method == 'POST':
-        phone = request.POST.get('user')
-        pass1 = request.POST.get('pass')
+   if request.method == 'POST':
+       user = request.POST.get('user')
+       pass1 = request.POST.get('pass')
 
-        user = authenticate(
-            request,
-            phone_number=phone,
-            password=pass1
-        )
-
-        if user is not None:
-            login(
-                request,
-                user,
-                backend='account.authentication.PhoneAuthBackend'
-            )
-            return redirect('money:dashbord')
-
-        else:
-            p = 'اطلاعات وارد شده معتبر نیست'
-            return render(request, 'authen.html', {'p': p})
-
-    return render(request, 'authen.html')
+       user = authenticate(phone_number = user,password = pass1)
+       if user is not None:
+           username = CustomUser.objects.get(phone_number=user)
+           login(request,user,backend='account.authentication.PhoneAuthBackend')
+           return redirect('chat:chat',full_name=username.full_name)
+       else:
+            p = 'اطلاعات وارد شده معتبر نیست '
+            return render(request,'authen.html',{'p':p})
            
 def logout_user(request):
     logout(request)
